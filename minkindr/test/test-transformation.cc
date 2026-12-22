@@ -25,7 +25,7 @@
 #include <cmath>
 
 #include <Eigen/Dense>
-#include <eigen-checks/gtest.h>
+#include "matrix_checks.h"
 #include <gtest/gtest.h>
 #include <kindr/minimal/quat-transformation.h>
 
@@ -189,7 +189,7 @@ TEST(MinKindrTests, testSetRandom) {
   Eigen::Matrix3d R = T.getRotation().getRotationMatrix();
 
   // Check if orthonormal
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(R*R.transpose(), Eigen::Matrix3d::Identity(), 1e-6));
+  EXPECT_TRUE(matrixNear(R*R.transpose(), Eigen::Matrix3d::Identity(), 1e-6));
 }
 
 TEST(MinKindrTests, testSetRandomWithNorm) {
@@ -201,7 +201,7 @@ TEST(MinKindrTests, testSetRandomWithNorm) {
   Eigen::Vector3d p = T.getPosition();
 
   // Check if orthonormal and translation norm
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(R*R.transpose(), Eigen::Matrix3d::Identity(), 1e-6));
+  EXPECT_TRUE(matrixNear(R*R.transpose(), Eigen::Matrix3d::Identity(), 1e-6));
   EXPECT_NEAR(p.norm(), kTranslationNorm, 1e-8);
 }
 
@@ -216,7 +216,7 @@ TEST(MinKindrTests, testSetRandomWithAngleAndNorm) {
   Eigen::Vector3d p = T.getPosition();
 
   // Check if orthonormal, translation norm and rotation angle
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(R*R.transpose(), Eigen::Matrix3d::Identity(), 1e-6));
+  EXPECT_TRUE(matrixNear(R*R.transpose(), Eigen::Matrix3d::Identity(), 1e-6));
   EXPECT_NEAR(p.norm(), kTranslationNorm, 1e-8);
   EXPECT_NEAR(AngleAxis(R).angle(), KRotationAngleRad, 1e-8);
 }
@@ -266,20 +266,20 @@ TEST(MinKindrTests, testLinearInterpolation) {
   T_b = Transformation(RotationQuaternion(R_b), p_b);
 
   Transformation T_int = interpolateComponentwise(T_a, T_b, 0.0);
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       T_int.getRotationMatrix(), R_a, 1e-6));
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       T_int.getPosition(), p_a, 1e-6));
 
   T_int = interpolateComponentwise(T_a, T_b, 1.0);
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       T_int.getRotationMatrix(), R_b, 1e-6));
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       T_int.getPosition(), p_b, 1e-6));
 
   T_int = interpolateComponentwise(T_a, T_b, 0.5);
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       T_int.getRotationMatrix(), Eigen::Matrix3d::Identity(), 1e-6));
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       T_int.getPosition(), Eigen::Vector3d(2.5, 3.5, 4.5), 1e-6));
 }

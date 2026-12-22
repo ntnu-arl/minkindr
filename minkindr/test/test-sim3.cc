@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include <eigen-checks/gtest.h>
+#include "matrix_checks.h"
 
 #include "kindr/minimal/quat-sim-transform.h"
 
@@ -23,7 +23,7 @@ TEST(QuatSimTransformTest, Transform) {
   Eigen::Matrix3Xd expected_output(3, 1);
   expected_output << 2., 1., 2.;
 
-  EXPECT_TRUE(EIGEN_MATRIX_EQUAL_DOUBLE(sim3 * input, expected_output));
+  EXPECT_TRUE(matrixNear(sim3 * input, expected_output));
 }
 
 TEST(QuatSimTransformTest, Inverse) {
@@ -35,9 +35,9 @@ TEST(QuatSimTransformTest, Inverse) {
   // 3Xd intended - it's the input type to operator*.
   const Eigen::Matrix3Xd input = Eigen::Matrix3d::Random();
 
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       sim3 * (sim3.inverse() * input), input, 1e-6));
-  EXPECT_TRUE(EIGEN_MATRIX_NEAR(
+  EXPECT_TRUE(matrixNear(
       sim3.inverse() * (sim3 * input), input, 1e-6));
 }
 

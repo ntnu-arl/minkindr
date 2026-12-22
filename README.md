@@ -1,3 +1,19 @@
+# Minkindr on ROS 2 Jazzy
+
+The ARL `ros2/main` branch builds the header-only C++ library on Ubuntu 24.04. Select the `minkindr` package explicitly. The legacy Python bindings remain outside this build.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+rosdep install --from-paths minkindr --ignore-src --rosdistro jazzy -y
+colcon build --paths minkindr --cmake-args -DBUILD_TESTING=ON
+colcon test --paths minkindr --return-code-on-test-failure
+colcon test-result --verbose
+```
+
+Use `find_package(minkindr REQUIRED)` and link `minkindr::minkindr`. The target exports Eigen and glog. The tests enable Eigen assertions even in a Release build so the empty-vector death test remains meaningful. Consumers keep their normal build flags.
+
+## Original library
+
 Transformations simple. A minimal library for transformations, following the kindr interface. Uses active quaternions of rotation in Hamilton notation.
 
 Licensed under the 3-clause BSD license ("New BSD").

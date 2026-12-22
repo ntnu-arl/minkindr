@@ -26,7 +26,7 @@
 #include <kindr/minimal/rotation-quaternion.h>
 #include <kindr/minimal/angle-axis.h>
 #include <cmath>
-#include <eigen-checks/gtest.h>
+#include "matrix_checks.h"
 
 #ifndef TEST
 #define TEST(a, b) int Test_##a##_##b()
@@ -215,7 +215,7 @@ TEST(MinKindrTests, testRotationExpLog) {
     RotationQuaternion::Vector3 axisAngle = axis*angle;
     RotationQuaternion C2 = RotationQuaternion::exp(axisAngle);
     RotationQuaternion::Vector3 v = C2.log();
-    EXPECT_TRUE(EIGEN_MATRIX_NEAR(v,axisAngle,1e-6));
+    EXPECT_TRUE(matrixNear(v,axisAngle,1e-6));
   }
 
   Eigen::Matrix<double,4,1> q;
@@ -225,6 +225,6 @@ TEST(MinKindrTests, testRotationExpLog) {
     RotationQuaternion::Vector3 v1 = C1.log();
     C1.setParts(-C1.w(), -C1.imaginary());
     RotationQuaternion::Vector3 v2 = C1.log();
-    EXPECT_TRUE(EIGEN_MATRIX_NEAR(v1,v2,1e-6));
+    EXPECT_TRUE(matrixNear(v1,v2,1e-6));
   }
 }

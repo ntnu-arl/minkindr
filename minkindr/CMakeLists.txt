@@ -1,54 +1,32 @@
-cmake_minimum_required(VERSION 3.16.3)
+cmake_minimum_required(VERSION 3.16)
 project(minkindr)
 
 find_package(ament_cmake REQUIRED)
 find_package(Eigen3 REQUIRED)
-find_package(kindr REQUIRED)
+find_package(glog REQUIRED)
 
-# This is a header-only library
-add_library(${PROJECT_NAME} INTERFACE)
-
-target_include_directories(${PROJECT_NAME} INTERFACE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>
+add_library(minkindr INTERFACE)
+target_include_directories(minkindr INTERFACE
+  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+  "$<INSTALL_INTERFACE:include/minkindr>"
 )
+target_link_libraries(minkindr INTERFACE Eigen3::Eigen glog::glog)
+install(DIRECTORY include/ DESTINATION include/minkindr)
+install(TARGETS minkindr EXPORT export_minkindr)
+ament_export_targets(export_minkindr)
+ament_export_dependencies(Eigen3 glog)
 
-target_link_libraries(${PROJECT_NAME} INTERFACE
-  kindr::kindr
-  Eigen3::Eigen
-)
-
-# Install header files - keep original structure
-install(DIRECTORY include/
-  DESTINATION include
-  FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
-)
-
-# Install the target
-install(TARGETS ${PROJECT_NAME}
-  EXPORT export_${PROJECT_NAME}
-  INCLUDES DESTINATION include
-)
-
-# Tests - disabled by default
-option(BUILD_MINKINDR_TESTS "Build minkindr tests" OFF)
-if(BUILD_TESTING AND BUILD_MINKINDR_TESTS)
+if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  
-  ament_add_gtest(${PROJECT_NAME}_tests
-    test/test-main.cc
+  ament_add_gtest(minkindr_tests
     test/test-rotation.cc
     test/test-sim3.cc
     test/test-transformation.cc
     test/test-transformation-2d.cc
   )
-  
-  target_link_libraries(${PROJECT_NAME}_tests
-    ${PROJECT_NAME}
-  )
+  # The empty-vector death test checks an Eigen assertion, even in Release CI.
+  target_compile_options(minkindr_tests PRIVATE -UNDEBUG)
+  target_link_libraries(minkindr_tests minkindr)
 endif()
-
-ament_export_targets(export_${PROJECT_NAME})
-ament_export_dependencies(kindr Eigen3)
 
 ament_package()
